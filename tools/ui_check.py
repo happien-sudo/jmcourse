@@ -1,5 +1,5 @@
 """브라우저로 전체 흐름을 눌러 본다. 사용: python3 tools/ui_check.py [주소] [그림 폴더]"""
-import http.server, functools, pathlib, sys, threading
+import re, http.server, functools, pathlib, sys, threading
 from playwright.sync_api import sync_playwright
 root = pathlib.Path(__file__).resolve().parent.parent / 'app'
 out = pathlib.Path(sys.argv[2] if len(sys.argv) > 2 else '/tmp/shots'); out.mkdir(exist_ok=True)
@@ -19,7 +19,9 @@ with sync_playwright() as p:
     pg.fill('#q', '경희대 화학'); btn('경희대 화학과').click(); pg.wait_for_selector('text=담은 학과 1/3'); pg.screenshot(path=out / '2-programs.png')
     btn('과목 고르기', exact=True).click(); pg.locator('h1', has_text='11칸 중 11칸').wait_for()
     btn('핵심·권장과목부터 채우기').click(); pg.locator('h1', has_text='11칸 중 8칸').wait_for(); pg.screenshot(path=out / '3-choose.png')
-    pick = lambda *ns: [pg.locator('button[aria-pressed="false"]', has=pg.get_by_text(n, exact=True)).first.click() for n in ns]
+    assert pg.get_by_text('5단계/등급 없음').count() > 5
+    btn('마킹 모두 지우기').first.click(); pg.locator('h1', has_text='11칸 중 11칸').wait_for(); btn('되돌리기').click(); pg.locator('h1', has_text='11칸 중 8칸').wait_for(); pg.screenshot(path=out / 'full.png', full_page=True)
+    pick = lambda *ns: [pg.locator('button[aria-pressed="false"]', has_text=re.compile(rf'^\s*{n}(일반|진로|융합)')).first.click() for n in ns]
     pick('언어생활 탐구', '기하', '영미 문학 읽기', '인공지능 수학', '심화 영어', '수학과 문화', '미디어 영어'); pg.get_by_text('국·영·수를 3학점 줄여야 해요').wait_for()
     btn('과목 추가').click(); pg.get_by_label('과목명').fill('로봇과 공학세계'); pg.locator('select').nth(0).select_option('기술·가정'); pg.locator('select').nth(1).select_option('2')
     pg.get_by_text('84/82학점').wait_for()

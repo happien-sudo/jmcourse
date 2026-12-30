@@ -94,7 +94,7 @@ ${v.isChoose ? html`
 <div style="flex: 1 1 320px; max-width: 540px">
 <h1 style="margin: 0 0 8px; font-size: ${v.titleSize}; line-height: 1.25; letter-spacing: -0.035em; font-weight: 700">${v.headline}</h1>
 <p style="margin: 0 0 18px; font-size: 17px">${v.year}년 입학생이 ${v.targetLabel}에 들을 과목이에요. 바꾸려면 검은 칸을 다시 눌러 빼세요.</p>
-${v.hasPicked ? html`<button type="button" onClick=${v.autofill} style="font: inherit; min-height: 52px; padding: 0 22px; border: 2px solid #17131A; background: #FFFFFF; color: #17131A; font-size: 17px; font-weight: 600; cursor: pointer">핵심·권장과목부터 채우기</button>` : null}
+<div style="display: flex; flex-wrap: wrap; gap: 10px">${v.hasPicked ? html`<button type="button" onClick=${v.autofill} style="font: inherit; min-height: 52px; padding: 0 22px; border: 2px solid #17131A; background: #FFFFFF; color: #17131A; font-size: 17px; font-weight: 600; cursor: pointer">핵심·권장과목부터 채우기</button>` : null}<button type="button" class="clear" disabled=${!v.canClear} onClick=${v.clear}>마킹 모두 지우기</button></div>
 <div aria-live="polite" style="font-size: 15px; margin-top: 8px">${v.fillNote}</div>
 </div>
 <div style="flex: 1 1 320px; max-width: 720px; font-size: 16px; line-height: 1.55">
@@ -107,6 +107,7 @@ ${(c.lines ?? []).map((l) => html`<div style="display: flex; gap: 14px"><span st
 <div style="border-top: 1px solid #E7A3BF; border-bottom: 1px solid #E7A3BF; padding: 4px 0"><label style="display: flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 600; cursor: pointer"><input type="checkbox" checked=${v.focus} onChange=${v.setFocus} style="width: 22px; height: 22px; margin: 0; accent-color: #17131A"/>과학중점과정을 희망해요</label>${v.focus ? html`<div style="padding: 0 0 10px 34px">${v.ev.focusLine}</div>` : null}</div>
 </div>
 </div>
+<dl class="grades"><div><dt>5단계/5등급</dt><dd>성취도 A~E와 석차등급 1~5등급</dd></div><div><dt>5단계/등급 없음</dt><dd>성취도 A~E만</dd></div><div><dt>3단계/등급 없음</dt><dd>성취도 A~C만</dd></div><div><dt>이수(P)만 기록</dt><dd>성취도와 등급 없이 이수 여부만</dd></div></dl>
 ${v.narrow ? html`
 <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; background: #B3205A; border: 2px solid #B3205A; margin-bottom: 16px">
 ${(v.tabs ?? []).map((s) => html`
@@ -123,16 +124,16 @@ ${(k.sems ?? []).map((s) => html`
 <section style="background: #FFFFFF; padding: 18px 16px 22px; min-width: 0">
 <div aria-hidden="true" style="display: flex; gap: 7px; margin-bottom: 12px">${(s.bars ?? []).map((b) => html`<span style="box-sizing: border-box; width: 10px; height: 28px; border: 1.5px solid ${b.line}; background: ${b.fill}"></span>`)}</div>
 <div style="display: flex; justify-content: space-between; align-items: baseline"><h3 style="margin: 0; font-size: 21px; line-height: 1.4; font-weight: 700; letter-spacing: -0.02em">${s.name}</h3><span style="font-size: 16px; font-weight: 600">${s.done}/${s.total}</span></div>
-<div style="margin-top: 8px; font-size: 14px; line-height: 1.6; min-height: ${k.fixedH}"><span style="font-weight: 600">모두 듣는 과목</span><br/><span style="color: #5E5560">${s.fixed}</span></div>
+<div style="margin-top: 8px; font-size: 14px; line-height: 1.45; min-height: ${k.fixedH}"><div style="font-weight: 600; margin-bottom: 2px">모두 듣는 과목</div>
+${s.fixedList.map((x) => html`<div style="display: flex; justify-content: space-between; gap: 10px; padding: 3px 0"><span>${x.name}${x.mark ? html` <b style="color: #B3205A; font-weight: 600">${x.mark}</b>` : null}</span><span style="flex: none; font-size: 13px; font-weight: ${x.gradeWeight}; color: ${x.gradeColor}">${x.grade}</span></div>`)}</div>
 ${(s.groups ?? []).map((g) => html`
 <div style="margin-top: 16px">
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #FBE9F0; padding: 7px 10px; font-size: 15px"><h4 style="margin: 0; font-size: 15px; font-weight: 700">${g.id} 택${g.pick}</h4><span style="font-weight: 500">${g.msg}</span></div>
 ${(g.items ?? []).map((i) => html`
 <button type="button" onClick=${i.pick} disabled=${i.locked} aria-pressed=${i.on} style="font: inherit; width: 100%; display: flex; align-items: center; gap: 10px; min-height: ${v.rowH}; padding: 4px 8px; background: none; border: 0; border-bottom: 1px solid #F3CEDD; text-align: left; font-size: ${v.rowSize}; line-height: 1.3; cursor: pointer; color: ${i.color}; font-weight: ${i.weight}">
 <span aria-hidden="true" style="box-sizing: border-box; width: 14px; height: 24px; border-radius: 7px; border: 1.5px solid ${i.line}; background: ${i.fill}; flex: none"></span>
-<span style="flex: 1; min-width: 0">${i.name}</span>
+<span style="flex: 1; min-width: 0">${i.name}<span style="display: block; font-size: 13px; font-weight: 400; color: #5E5560">${i.kind}, <span style="font-weight: ${i.gradeWeight}; color: ${i.gradeColor}">${i.grade}</span></span></span>
 ${i.mark ? html`<span style="background: ${i.markBg}; color: ${i.markColor}; box-shadow: inset 0 0 0 1.5px #B3205A; font-size: 13px; font-weight: 600; padding: 2px 6px; flex: none">${i.mark}</span>` : null}
-<span style="font-size: 13px; font-weight: 400; color: #5E5560; flex: none">${i.kind}</span>
 </button>
 `)}
 </div>
@@ -155,7 +156,7 @@ ${j.hint ? html`<div style="flex: 1 1 100%">${j.hint}</div>` : null}
 </div>
 `)}
 </section>
-<button type="button" onClick=${v.clear} style="font: inherit; min-height: 48px; margin: 16px 0; padding: 0; background: none; border: 0; color: #17131A; text-decoration: underline; text-underline-offset: 4px; font-size: 16px; cursor: pointer">마킹 모두 지우기</button>
+<div style="margin: 20px 0"><button type="button" class="clear" disabled=${!v.canClear} onClick=${v.clear}>마킹 모두 지우기</button></div>
 <div style="position: sticky; bottom: 0; z-index: 2; background: #FFFFFF; border-top: 2px solid #17131A; padding: 12px 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 24px">
 <div aria-live="polite" style="flex: 1 1 220px; font-size: 17px; line-height: 1.45"><span style="display: inline-block; font-size: 15px; font-weight: 600; padding: 2px 9px; margin-right: 10px; background: ${v.ev.tagBg}; color: ${v.ev.tagColor}; box-shadow: inset 0 0 0 1.5px ${v.ev.tagLine}">${v.ev.tag}</span>${v.ev.line}</div>
 <button type="button" onClick=${v.toReview} style="font: inherit; flex: 0 1 auto; min-height: 54px; padding: 0 32px; border: 0; background: #17131A; color: #FFFFFF; font-size: 18px; font-weight: 600; cursor: pointer">이수 점검 보기</button>
@@ -212,7 +213,7 @@ ${v.focus ? html`<div style="margin-top: 32px">
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); border-top: 2px solid #B3205A; gap: 0 28px; padding: 20px 0">
 ${(v.ordered ?? []).map((s) => html`
 <section style="padding: 8px 0 16px"><div style="font-size: 15px; font-weight: 600; color: #B3205A">${s.when}</div><h2 style="margin: 0 0 8px; font-size: 20px; font-weight: 700">${s.name}</h2>
-${(s.chosen ?? []).map((n) => html`<div style="display: flex; align-items: center; gap: 10px; min-height: 40px; border-top: 1px solid #F3CEDD; font-size: 16px; font-weight: 600"><span aria-hidden="true" style="width: 12px; height: 21px; border-radius: 6px; background: #17131A; flex: none"></span>${n}</div>`)}
+${(s.picks ?? []).map((n) => html`<div style="display: flex; align-items: center; gap: 10px; min-height: 40px; border-top: 1px solid #F3CEDD; font-size: 16px; font-weight: 600"><span aria-hidden="true" style="width: 12px; height: 21px; border-radius: 6px; background: #17131A; flex: none"></span><span style="flex: 1">${n.name}</span><span style="font-size: 13px; font-weight: ${n.gradeWeight}; color: ${n.gradeColor}">${n.grade}</span></div>`)}
 ${s.left ? html`<div style="border-top: 1px solid #F3CEDD; padding-top: 8px; font-size: 15px">${s.left}과목 비어 있어요</div>` : null}</section>
 `)}
 </div>

@@ -40,3 +40,10 @@ dialog::backdrop{background:rgba(23,19,26,.55)}
 .sheet footer{display:flex;justify-content:space-between;font-size:.85em;color:#5E5560}
 @page{size:A4;margin:0}
 @media print{.screen,dialog{display:none!important}.paper{position:static;visibility:visible}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+.clear{font:inherit;font-size:17px;font-weight:600;min-height:52px;padding:0 22px;border:2px solid #B3205A;background:#fff;color:#B3205A;cursor:pointer}
+.clear:hover:not(:disabled){background:#B3205A;color:#fff}
+.clear:disabled{border-color:#E7A3BF;color:#766D78}
+.grades{display:flex;flex-wrap:wrap;gap:4px 28px;margin:0 0 16px;font-size:15px;line-height:1.5}
+.grades div{display:flex;gap:8px}.grades dt{font-weight:600}.grades dd{margin:0}
+.sheet .pick{display:flex;flex-wrap:wrap;align-items:baseline}.sheet .pick i{font-style:normal;font-weight:400;font-size:.82em;color:#5E5560;margin-left:auto}

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { DATA } from '../app/js/data.js';
-import { PLAN, evaluate, fill, needs, report } from '../app/js/plan.js';
+import { GRADES, PLAN, evaluate, fill, needs, report } from '../app/js/plan.js';
 import { cleanPlan } from '../app/js/store.js';
 
 const cases = JSON.parse(fs.readFileSync(new URL('fixtures/gpa-cases.json', import.meta.url)));
@@ -52,4 +52,10 @@ test('저장된 값이 깨졌거나 편제표와 맞지 않으면 걸러 낸다'
   assert.equal(p.sel[2027].length, 4);
   assert.deepEqual(p.joint[2027], [{ id: 'saved-0', name: '', area: '', cr: '' }]);
   assert.equal(p.focus[2027], false);
+});
+
+test('모든 과목에 편제표의 성적 산출 기준이 붙는다', () => {
+  for (const cur of Object.values(DATA.years)) for (const s of Object.values(cur.sems)) for (const n of [...s.fixed.map((x) => x[0]), ...s.groups.flatMap((g) => g.subs.map((x) => x[0]))]) assert.ok(GRADES[DATA.grades[n]], n);
+  const g = (n) => DATA.grades[n];
+  assert.deepEqual([g('물리학'), g('과학과제 연구'), g('여행지리'), g('융합과학 탐구'), g('스포츠 과학'), g('인간과 심리'), g('융합사고수학'), g('생활과 한문')], ['rank', 'rank', 'level', 'level', 'abc', 'pass', 'rank', 'rank']);
 });

@@ -1,6 +1,6 @@
 import { html, render, Component } from './vendor/preact-htm.js';
 import { DATA } from './data.js';
-import { AREAS, KEM, PLAN, flat, semName, evaluate, fill, needs, report } from './plan.js';
+import { AREAS, GRADES, KEM, PLAN, flat, semName, evaluate, fill, needs, report } from './plan.js';
 import { emptyPlan, loadPlan, savePlan, loadStudent, saveStudent } from './store.js';
 import { refreshPrograms } from './programs.js';
 import { view } from './view.js';
@@ -66,7 +66,7 @@ export class App extends Component {
       isStart: st.step === 'start', isPrograms: st.step === 'programs', isChoose: st.step === 'choose', isReview: st.step === 'review',
       toPrograms: () => this.go('programs'), toChoose: () => this.go('choose'), toReview: () => this.go('review'),
       search: (e) => this.setState({ query: e.target.value }), query: st.query,
-      clear: () => this.wipe({ sel: { ...st.sel, [st.year]: [] } }), areas: AREAS, creditList: ['1', '2', '3', '4', '5', '6', '7', '8'], focus: st.focus[st.year], setFocus: (e) => { const v = e.target.checked; this.setState((s) => ({ focus: { ...s.focus, [s.year]: v } })); }, addJoint: () => this.setJoint((a) => [...a, { id: Date.now() + '-' + a.length, name: '', area: '', cr: '' }]),
+      canClear: st.sel[st.year].length > 0, clear: () => this.wipe({ sel: { ...st.sel, [st.year]: [] } }), areas: AREAS, creditList: ['1', '2', '3', '4', '5', '6', '7', '8'], focus: st.focus[st.year], setFocus: (e) => { const v = e.target.checked; this.setState((s) => ({ focus: { ...s.focus, [s.year]: v } })); }, addJoint: () => this.setJoint((a) => [...a, { id: Date.now() + '-' + a.length, name: '', area: '', cr: '' }]),
       years: ['2027', '2026'].map((y) => { const on = st.year === y; return { year: y, on, note: `${PLAN[y].note}, 내년에 ${PLAN[y].grade}학년`, fill: on ? INK : WHITE, line: on ? INK : PINK, pick: () => this.setState({ year: y, tab: PLAN[y].target[0], note: '' }) }; }),
       targetLabel: PLAN[st.year].label, asOf: this.data.asOf, saveError: st.saveError, undo: st.undo, student: st.student,
       setNumber: (e) => this.setState({ student: { ...st.student, number: e.target.value } }), setName: (e) => this.setState({ student: { ...st.student, name: e.target.value } }),
@@ -79,6 +79,7 @@ export class App extends Component {
     for (const p of ps) if (p[4]) for (const n of p[7]) marks.set(n, '반영');
     for (const p of ps) if (!p[4]) for (const n of p[7]) marks.set(n, '핵심');
     const offered = new Set([...cur.first.map((x) => x[0]), ...Object.values(cur.sems).flatMap((s) => [...s.fixed.map((x) => x[0]), ...s.groups.flatMap((g) => g.subs.map((x) => x[0]))])].flatMap((n) => n.split(' ↔ ')));
+    const grade = (n) => { const [text, ranked] = GRADES[this.data.grades[n]]; return { grade: text, gradeWeight: ranked ? 400 : 600, gradeColor: ranked ? '#5E5560' : INK }; };
     const sem = {};
     for (const [key, s] of Object.entries(cur.sems)) {
       let done = 0, total = 0; const chosen = [];
@@ -89,12 +90,13 @@ export class App extends Component {
           items: g.subs.map(([name, kind]) => {
             const on = sel.includes(name), locked = full && !on, mark = marks.get(name) || '';
             if (on) chosen.push(name);
-            return { name, kind, on, locked, mark, markBg: mark === '권장' ? WHITE : PINK, markColor: mark === '권장' ? PINK : WHITE,
+            return { name, kind, ...grade(name), ...(locked ? { gradeWeight: 400, gradeColor: '#766D78' } : {}), on, locked, mark, markBg: mark === '권장' ? WHITE : PINK, markColor: mark === '권장' ? PINK : WHITE,
               fill: on ? INK : WHITE, line: on ? INK : locked ? '#E7A3BF' : PINK, color: locked ? '#766D78' : INK, weight: on ? 700 : 400,
               pick: () => this.setSel((a) => a.includes(name) ? a.filter((x) => x !== name) : [...a, name]) };
           }) };
       });
       sem[key] = { key, name: semName(key), groups, done, total, left: total - done, chosen, when: plan.target.includes(key) ? '2028학년도' : plan.otherWhen,
+        fixedList: s.fixed.map((x) => ({ name: x[0], mark: marks.get(x[0]) || '', ...grade(x[0]) })), picks: chosen.map((name) => ({ name, ...grade(name) })),
         fixed: s.fixed.map((x) => x[0] + (marks.get(x[0]) ? `(${marks.get(x[0])})` : '')).join(', '),
         bars: Array.from({ length: total }, (_, i) => ({ fill: i < done ? INK : WHITE, line: i < done ? INK : PINK })),
         cur: st.tab === key, tabBg: st.tab === key ? TINT : WHITE, tabWeight: st.tab === key ? 700 : 400, open: () => this.setState({ tab: key }) };
@@ -137,7 +139,7 @@ export class App extends Component {
     const words = st.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const found = words.length ? this.state.programs.filter((p) => { const h = `${p[1]} ${p[2]} ${p[3]}`.toLowerCase(); return words.every((w) => h.includes(w)); }) : [];
     const block = (keys, main) => ({ keys, title: main ? plan.label : plan.otherTitle, note: main ? '' : plan.otherNote, edge: main ? INK : '#E7A3BF', headBg: main ? INK : TINT, headColor: main ? WHITE : INK,
-      sems: (narrow ? keys.filter((x) => x === st.tab) : keys).map((x) => sem[x]), cols: narrow ? 1 : 2, basis: wide ? '560px' : '100%', fixedH: narrow ? '0' : '92px' });
+      sems: (narrow ? keys.filter((x) => x === st.tab) : keys).map((x) => sem[x]), cols: narrow ? 1 : 2, basis: wide ? '560px' : '100%', fixedH: narrow ? '0' : '212px' });
     return { ...base,
       targetSems: plan.target.map((x) => ({ ...sem[x], bars: sem[x].bars })), tabs: ['2-1', '2-2', '3-1', '3-2'].map((x) => sem[x]),
       results: found.slice(0, 40).map((p) => { const on = st.ids.includes(p[0]), off = !on && st.ids.length >= 3; return { name: `${p[1]} ${p[2]}`, sub: p[3], on, off, color: off ? '#766D78' : INK, fill: on ? INK : WHITE, line: on ? INK : PINK, toggle: () => this.setState((s) => ({ ids: on ? s.ids.filter((x) => x !== p[0]) : [...s.ids, p[0]] })) }; }),

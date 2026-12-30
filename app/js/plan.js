@@ -10,6 +10,8 @@ export const SCI_FUSION = ['과학의 역사와 문화', '기후변화와 환경
 export const BEFORE = { '역학과 에너지': '물리학', '전자기와 양자': '물리학', '물질과 에너지': '화학', '화학 반응의 세계': '화학', '세포와 물질대사': '생명과학', '생물의 유전': '생명과학', '지구시스템과학': '지구과학', '행성우주과학': '지구과학', '일본어 회화': '일본어', '심화 일본어': '일본어' };
 export const josa = (w, a, b) => { const c = w.charCodeAt(w.length - 1) - 44032; return w + (c >= 0 && c < 11172 && c % 28 ? a : b); };
 export const flat = (n) => String(n).replace(/\s/g, '');
+/** 과목별 성적 산출 기준. 등급 없음 = 석차등급 미산출 */
+export const GRADES = { rank: ['5단계/5등급', true], level: ['5단계/등급 없음', false], abc: ['3단계/등급 없음', false], pass: ['이수(P)만 기록', false] };
 export const semName = (k) => `${k[0]}학년 ${k[2]}학기`;
 
 // 정명고 이수학점 점검 사이트의 계산식을 그대로 옮긴 부분

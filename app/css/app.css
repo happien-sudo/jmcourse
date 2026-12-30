@@ -1,0 +1,42 @@
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:#fff;color:#17131A;font-family:'IBM Plex Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+.screen{max-width:1440px;margin:0 auto}
+button:disabled{cursor:not-allowed!important}
+:focus-visible{outline:3px solid #17131A;outline-offset:2px}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+.field{font:inherit;font-size:16px;display:block;width:100%;height:52px;padding:0 12px;border:1.5px solid #17131A;border-radius:0;background:#fff;color:#17131A}
+.undo{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:16px;padding:8px 10px 8px 20px;background:#17131A;color:#fff;font-size:16px}
+.undo button{font:inherit;font-weight:600;min-height:44px;padding:0 14px;border:0;background:#fff;color:#17131A;cursor:pointer}
+dialog{width:min(640px,calc(100vw - 32px));max-height:calc(100dvh - 48px);padding:0;border:2px solid #17131A;color:#17131A;overflow-y:auto}
+dialog::backdrop{background:rgba(23,19,26,.55)}
+.guide{padding:24px;line-height:1.65;word-break:keep-all}
+.guide h2{margin:0 0 8px;font-size:24px}.guide h3{margin:18px 0 4px;font-size:17px;color:#B3205A}
+.guide ul{margin:0;padding-left:20px;font-size:16px}
+.guide button{font:inherit;font-weight:600;width:100%;min-height:52px;margin-top:20px;border:0;background:#17131A;color:#fff;cursor:pointer}
+
+/* 출력지: 화면에서는 밖에 두고 크기만 잰다 */
+.paper{position:absolute;left:-9999px;top:0;visibility:hidden}
+.sheet{--fs:9.6pt;width:210mm;height:296mm;overflow:hidden;padding:11mm 12mm 9mm;display:flex;flex-direction:column;gap:3.2mm;font-size:var(--fs);line-height:1.42;word-break:keep-all;background:#fff}
+.sheet.fit-1{--fs:8.8pt;gap:2.4mm}.sheet.fit-2{--fs:8pt;gap:1.8mm;line-height:1.34}.sheet.fit-3{--fs:7pt;gap:1.2mm;line-height:1.28;padding-top:8mm}
+.sheet h2,.sheet h3,.sheet p,.sheet ul{margin:0}
+.sheet header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:.7mm solid #17131A;padding-bottom:2mm}
+.sheet .title{font-size:1.75em;font-weight:700;line-height:1.3}.sheet h2{font-size:1.1em;margin-bottom:.8mm}.sheet h3{font-size:1em}
+.sheet .who{display:flex;gap:5mm}
+.sheet .verdict{border:.5mm solid #B3205A;padding:2mm 3mm}
+.sheet .verdict strong{font-size:1.25em}.sheet ul{padding-left:4mm}
+.sheet table{width:100%;border-collapse:collapse}
+.sheet th,.sheet td{border:.2mm solid #A98;border-color:#C98BA6;padding:.8mm 1.4mm;text-align:left;vertical-align:top}
+.sheet th{background:#FBE9F0;font-weight:600}
+.sheet .terms{table-layout:fixed}.sheet small{display:block;font-weight:400}
+.sheet .fixed{color:#5E5560;font-size:.88em;padding-bottom:1mm;margin-bottom:1mm;border-bottom:.2mm solid #C98BA6}
+.sheet .pick{font-weight:600}.sheet .pick em{font-style:normal;font-size:.85em;color:#B3205A;margin-left:1.5mm}
+.sheet .left{color:#B3205A}
+.sheet .two{display:grid;grid-template-columns:1.1fr 1fr;gap:5mm}.sheet .hope>div{margin-bottom:1mm}
+.sheet .areas th,.sheet .areas td{text-align:center;font-size:.9em;padding-inline:.5mm}
+.sheet .memo{flex:1;min-height:16mm;border:.2mm solid #C98BA6;padding:1.5mm 2mm}
+.sheet .sign{display:flex;justify-content:flex-end;gap:10mm}
+.sheet footer{display:flex;justify-content:space-between;font-size:.85em;color:#5E5560}
+@page{size:A4;margin:0}
+@media print{.screen,dialog{display:none!important}.paper{position:static;visibility:visible}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
